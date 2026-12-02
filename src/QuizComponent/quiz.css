@@ -21,6 +21,7 @@ input{
 
 .container{
     margin: 18px;
+    height: 90vh;
     border: 1px solid black;
     display: grid;
     grid-template-columns: 20% 80%;
@@ -105,19 +106,26 @@ input{
     }
 
 .questionContainer{
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
     border-left: 1px solid #000;
-}
-.questionImgContainer{
-    display: grid;
-    place-items: center;
     position: relative;
+}
+.questionContainer > div,
+.questionContainer > section,
+.questionContainer > .answerContainer {
+    width: 100%;
 
 }
+
 .questionImg{
-    width: 39vw;
-    z-index: -1;
-    height: 31vw;
-    transform: translate(0px, -40px);
+    max-width: 100%;
+    z-index: 0;
+    max-height: 360px;
+    object-fit: contain;
+    transform: none;
 }
 .navGridSection{
     display: grid; 
@@ -134,23 +142,27 @@ input{
 
 .navGridContainer{
     height: 60.5vh;
-    padding: 0% 9%;
+    padding: 12px 9%;
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr ;
-    overflow-y: scroll;
-    gap:6px 12px;
-
+    grid-template-columns: repeat(4, 44px);
+    grid-auto-rows: 44px;
+    align-content: start;
+    justify-content: center;
+    overflow-y: auto;
+    gap: 10px;
 }
 
 
 .navGridItem{
-    margin-top: 11px;
+    width: 44px;
+    height: 44px;
+    aspect-ratio: 1;
     display: grid;
     place-items: center;
-    padding: 12px 11px;
+    padding: 0;
     color: white;
-    outline: 1px solid black;
-    border-radius: 100%;
+    border: 1px solid #082657;
+    border-radius: 50%;
     background-color:#0d3b86;
     box-shadow: 0px 5px 14px -7px #082657;
 
@@ -166,29 +178,34 @@ input{
     border-radius: 0px 15px 0px 0px;
     display: flex;
     justify-content: space-between;
+    align-items: center;
     padding: 0px 13px;
-
-    
 }
+
 .logo-image{
     width: 70px;
     height: 50px;
 }
 
-
+.questionBottomStack{
+    position:absolute;
+    bottom:0
+}
 .navArrowContainer{
+    width: 100%;
+    height: 44px;
+    flex: 0 0 44px;
     display: flex;
-    width: 77vw;
     justify-content: space-around;
-    transform: translate(-3px, -104px);
+    align-items: center;
+    padding: 4px 24px;
+    box-sizing: border-box;
 }
 
-.arrows{
-    width: 3vw;
-    height: 9vh;
-    display: grid;
-    place-items: center;
-    color: #0d3b86;
+.navArrowContainer .arrows{
+    width: 36px;
+    height: 36px;
+    transform: none;
 }
 .submitTest{
     display: grid;
@@ -217,8 +234,14 @@ input{
 
 
 .answerContainer{
-    margin: 0 auto;
-    width: 57%;
+    margin-top: auto;
+    width: 100%;
+    min-height: 210px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: 16px 24px ;
+    box-sizing: border-box;
 
 }
 
@@ -226,7 +249,7 @@ input{
 
     font-size:16px;
     font-family:Arial;
-    width:10vw;
+    width:100%;
     height:50px;
     border-width:1px;
     color:#000;
@@ -235,7 +258,7 @@ input{
     border-radius:8px;
 
     box-shadow: 0px 10px 14px -7px #082657;
-    background:linear-gradient(#f7f9fa, #d0d2d3);
+    background:linear-gradient(#f7faf7, #d0d2d3);
     margin: 0.8%;
 }
 .answerContainer button:hover {
@@ -325,115 +348,243 @@ input{
     display: none;
 }
 
+.questionNavContainer {
+
+}
+
 @media only screen and (max-width: 650px){
     .full-text{display: none;}
     .short-text{display: inline;}
 
-    .startTestBtn{
-        margin: 10% 0% 0% 30%;
-
+    .quiz-container,
+    .container{
+        height: calc(100dvh - 12px);
+        max-height: none;
+        min-height: 0;
+        margin: 6px;
+        grid-template-columns: 55px minmax(0, 1fr);
+        border-radius: 12px;
+        overflow: hidden;
     }
-    
-    .quiz-container{
-        display: grid;
-        grid-template-columns: 13% 87%;
-        height: 90vh;
-        margin: 5px 3px;
+
+    .navGridSection{
+        min-width: 0;
     }
 
     .navGridContainer{
-        padding: 0px 5px;
-        display: grid;
-        grid-template-columns: 1fr  ;
-        gap: 2px;
+        height: calc(100dvh - 126px);
         width: 100%;
-        height: 89vh;
-    
+        padding: 8px 4px;
+        grid-template-columns: 44px;
+        grid-auto-rows: 44px;
+        justify-content: center;
+        gap: 8px;
     }
-    .navGridItem{
-        padding: 10px 10px ;
-        width: 85%;
 
-        
+    .navGridItem{
+        width: 44px;
+        height: 44px;
+        padding: 0;
     }
+
     .navGridHeader{
-        font-size: 100%;
-        padding:4px;
+        font-size: 12px;
+        text-align: center;
+        padding: 6px 2px;
     }
+
+    .questionContainer{
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .questionHeader{
+        min-height: 58px;
+        padding: 6px 10px;
+    }
+
+    .questionHeader .text-heading{
+        max-width: calc(100% - 50px);
+        font-size: 16px;
+        line-height: 1.2;
+    }
+
+    .quiz-progress-toolbar{
+        min-height: 40px;
+        padding: 6px 10px;
+    }
+
+    .questionNavContainer{
+
+    }
+
+  
+
+    .questionImg{
+        width: 100%;
+        object-fit: contain;
+        transform: none;
+        z-index: 0;
+    }
+
+
+
+  
+
+    .navArrowContainer{
+        width: 100%;
+        height: 44px;
+        flex: 0 0 44px;
+        padding: 4px 12px;
+        transform: none;
+
+   
+    }
+
+    .navArrowContainer .arrows{
+        width: 32px;
+        height: 32px;
+    }
+
+    .answerContainer{
+        width: 100%;
+        min-height: 230px;
+        margin: 0;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 12px;
+    }
+
+    .optionContainerGrid{
+        width: 100%;
+    }
+
+    .answerContainer button{
+        width: 100%;
+        height: 44px;
+        margin: 0;
+    }
+
     .formGridContainer{
         display: grid;
         grid-template-columns: 25vw 50vw;
         row-gap: 2.5vh;
-        width: 100% ;
+        width: 100%;
     }
-    .questionHeader .text-heading{
-        font-size: 20px;
-        padding-top: 10px;
-    }
-    .questionImg{
-        transform: translate(-13px, -21px);
-        z-index: -1;
-        width: 88vw;
-        height: 105vw;
-    }
-
-    .navArrowContainer{
-        display: flex;
-        width: 80vw;
-        justify-content: space-around;
-        transform: translate(0vw, -10vw);
-    }
-    .arrows{
-        width: 8vw;
-        height: 8vw;
-        display: grid;
-        place-items: center;
-        z-index: 2;
-    }
-    .answerContainer{
-        margin: 0 auto;
-        width: 65%;
-     
-    }
-    .answerContainer button{
-        width:20vw;
-        height:10vw;
-    }
-    .optionContainerGrid{
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap:10px;
-    }
-    .confirmModal{
-        width: 80%;
-    }
-    .confirmModalBtn{
-    width: 47%;
 }
 
-.submitTest >button{
-    transform: translate(-2vw,0vw);
-    padding: 10px;
-    width: 70%;
+.test-action-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 4%;
+}
 
+.test-action-buttons .startTestBtn {
+    margin: 0;
+}
+
+.assignment-entry-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    box-sizing: border-box;
+    border: 1px solid #599bb3;
+    border-radius: 8px;
+    box-shadow: 0px 10px 14px -7px #082657;
+    background: linear-gradient(#dbeafe, #bfdbfe);
+    color: #172033;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 0 25px;
+    text-decoration: none;
 }
 
 
+.quiz-text-question h2 {
+  max-width: 760px;
+  font-size: clamp(18px, 2vw, 28px);
+  line-height: 1.5;
+  color: #172033;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  padding: 0 12px;
+}
 
-/* mobile result container */
-.result-container{
-    margin: 18px;
-    border: 1px solid black;
+.optionContainerGrid {
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.optionContainerGrid button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.quiz-option-key {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #0d3b86;
+  color: #fff;
+  font-weight: 700;
+}
+
+.quiz-progress-bar-wrap {
+    position: relative;
+    width: 100%;
     display: grid;
-    box-shadow: -7px -6px 10px 1px #d2d0ec, 5px 5px 10px 1px rgb(117, 116, 131);
-    border-radius: 12px;
-    padding: 15px;
-    width: 90%;
-}
-.reviewTestBtn{
-    width:40vw
+    grid-template-columns: minmax(0, 1fr) 60px;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
 }
 
-
-
+.quiz-progress-bar {
+    width: 100%;
+    height: 10px;
+    display: block;
+    border-radius: 999px;
+    background: #dbe3ef;
+    overflow: hidden;
 }
+
+.quiz-progress-bar-fill {
+    display: block;
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #22c55e 0%, #16a34a 55%, #0d3b86 100%);
+    transition: width 1s linear;
+}
+
+.quiz-progress-time {
+    color: #172033;
+    min-width: 52px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+}
+
+.quiz-progress-toolbar {
+    width: 100%;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 8px 16px;
+    box-sizing: border-box;
+    background: #fff;
+    border-bottom: 1px solid #dbe3ef;
+}
+

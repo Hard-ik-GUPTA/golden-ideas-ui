@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import OptionsTemplate from './OptionsTemplate';
 import mainlogo from '../QuizComponent/planB-logo.png';
 import {BsFillArrowLeftCircleFill,BsFillArrowRightCircleFill} from "react-icons/bs";

@@ -1,61 +1,63 @@
-import React, { useState,useEffect } from 'react';
-import { FiArrowRight, FiArrowLeft } from "react-icons/fi";
-import {BsFillArrowLeftCircleFill,BsFillArrowRightCircleFill} from "react-icons/bs";
+import React from 'react';
+import { BsFillArrowLeftCircleFill, BsFillArrowRightCircleFill } from 'react-icons/bs';
 
 import Options from './Options';
 import mainlogo from './planB-logo.png';
 import TimerComponent from './TimerComponent';
 
 
-const Main = ({ data, questionState, setQuestionState }) => {
+const Main = ({ data, questionState, setQuestionState, onSelectionChange, timerRemainingSeconds, timerTotalSeconds }) => {
 
-    
+    const imgArray = data
+        .filter((question) => question.type !== 'text' && (question.imageData || question.imageUrl || question.img))
+        .map((question) => question.imageData || question.imageUrl || question.img);
 
-    const imgArray = data.map((value) => {
-        return value.img
-    })
-
-
-
-    const checkBoundary = (param) => {
-        if (param <= 0) {
-            return data.length
-        }
-        else if (param > data.length)
-            return 1
-        else
-            return param
-
-    }
-    const changeQuestionState = (param) => {
-        const x = (parseInt(questionState.id) + param)
-        const y = checkBoundary(x)
-        // console.log(y)
-        setQuestionState(data[y - 1])
-    }
+    const changeQuestionState = (offset) => {
+        const currentIndex = data.findIndex((question) => question.id === questionState.id);
+        const nextIndex = (currentIndex + offset + data.length) % data.length;
+        setQuestionState(data[nextIndex]);
+    };
     return (
         <>
             <div className='questionHeader'>
-                <p className='text-heading'>Question : {`${questionState.id} / ${data.length}`}</p>
-                <img className="logo-image" src={mainlogo}></img>
+                <p className='text-heading'>
+                    Question : {`${data.findIndex((question) => question.id === questionState.id) + 1} / ${data.length}`}
+                </p>
+                <img className="logo-image" src={mainlogo} alt="Plan B" />
+            </div>
+            <div className="quiz-progress-toolbar">
+                <TimerComponent remainingSeconds={timerRemainingSeconds} totalSeconds={timerTotalSeconds} />
             </div>
             <section className='questionNavContainer'>
 
 
                 <div className="questionImgContainer">
-                <TimerComponent />
-
-                    <img className="questionImg" src={questionState.img} />
-                </div>
-
-                <div className='navArrowContainer'> 
-                <BsFillArrowLeftCircleFill className='arrows' onClick={() => changeQuestionState(-1)} />
-                <BsFillArrowRightCircleFill className='arrows' onClick={() => changeQuestionState(1)} />
+                {questionState.type === 'text' ? (
+                    <div className="quiz-text-question">
+                        <h2>{questionState.name}</h2>
+                    </div>
+                ) : questionState.imageData || questionState.imageUrl || questionState.img ? (
+                    <img
+                        className="questionImg"
+                        src={questionState.imageData || questionState.imageUrl || questionState.img}
+                        alt={`Question ${questionState.id}`}
+                    />
+                ) : (
+                    <div className="quiz-text-question">
+                        <h2>{questionState.name || 'Question image unavailable'}</h2>
+                    </div>
+                )}
                 </div>
 
             </section>
+            <div className='questionBottomStack'>
+            <div className='navArrowContainer'>
+                <BsFillArrowLeftCircleFill className='arrows' onClick={() => changeQuestionState(-1)} />
+                <BsFillArrowRightCircleFill className='arrows' onClick={() => changeQuestionState(1)} />
+            </div>
             <div className="answerContainer">
-                <Options data={data} questionState={questionState} setQuestionState={setQuestionState} />
+                <Options data={data} questionState={questionState} setQuestionState={setQuestionState} onSelectionChange={onSelectionChange} />
+            </div>
             </div>
 
             <div className='hidden'>

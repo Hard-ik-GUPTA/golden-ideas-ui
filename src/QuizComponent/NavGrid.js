@@ -1,42 +1,22 @@
-import React, { useRef } from 'react';
-import { useEffect } from 'react';
+import React from 'react';
 import './quiz.css'
 
 const NavGrid = ({ data, questionState, setQuestionState }) => {
 
     const changeQuestionState = (param) => {
         setQuestionState(param)
-
     }
-
-
-    useEffect(() => {
-        console.log("scroll");
-        executeScroll()
-    }, [questionState])
-
-
-
-
-        const navGridContainerRef=useRef(null)
-        
-     
-        const executeScroll = () => navGridContainerRef.current.scrollIntoView({ behavior: 'smooth' })   
-     
-
-
-    
 
     return (
         <>
-            <div  className='navGridContainer'> 
+            <div className='navGridContainer'> 
                 {data.map((value) => {
 
                     if (value.selected !== 'x') {
                         if (questionState.id === value.id)
 
                             return (
-                                <div className='navGridItem ' key={value.id} ref={navGridContainerRef}
+                                <div className='navGridItem ' key={value.id}
                                     style={{
                                         outline: "3px solid #50b9cf",
                                         backgroundColor: "initial",
@@ -61,7 +41,7 @@ const NavGrid = ({ data, questionState, setQuestionState }) => {
                     else
                         if (questionState.id === value.id) {
                             return (
-                                <div className='navGridItem ' key={value.id}  ref={navGridContainerRef}
+                                <div className='navGridItem ' key={value.id}
                                 style={{
                                         outline: "3px solid #50b9cf"
                                     }}

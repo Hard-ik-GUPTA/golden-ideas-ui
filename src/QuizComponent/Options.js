@@ -1,51 +1,47 @@
 import React from 'react';
-import { useState, useEffect } from 'react';
 
-const Options = ({ data, questionState, setQuestionState }) => {
-    const { id, name, img, selected } = questionState
-
+const Options = ({ data, questionState, setQuestionState, onSelectionChange }) => {
     const selectedButtonStyle = {
-        backgroundColor: "initial",
-        backgroundImage: "linear-gradient(-180deg, #00D775, #00BD68)",
+        backgroundColor: 'initial',
+        backgroundImage: 'linear-gradient(-180deg, #00D775, #00BD68)',
+    };
 
-    }
-    const [optionsArrayState, setOptionsArrayState] = useState(['A', 'B', 'C', 'D'])
+    const options = Array.isArray(questionState.options) && questionState.options.length === 4
+        ? questionState.options
+        : ['A', 'B', 'C', 'D'].map((key) => ({ key, text: key }));
 
-    const [buttonStyleState, setButtonStyleState] = useState({
-        backgroundColor: 'white'
-    })
+    const saveOption = (key) => {
+        const questionIndex = data.findIndex((question) => question.id === questionState.id);
+        if (questionIndex === -1) return;
 
-    const saveOption = (param) => {
+        data[questionIndex].selected =
+            data[questionIndex].selected?.value === key ? 'x' : { value: key };
 
-        // console.log(data[(questionState.id) - 1].selected+param.value)
-
-
-        if (data[(questionState.id) - 1].selected.value === param.value)
-            {data[(questionState.id) - 1].selected= 'x'}
-            // console.log(data[(questionState.id) - 1].selected)
-
-            else
-        data[(questionState.id) - 1].selected = param
-        // console.log(data[(questionState.id) - 1].selected)
-
-        setOptionsArrayState(['A', 'B', 'C', 'D'])
-    }
+        onSelectionChange?.(
+            questionState.id,
+            data[questionIndex].selected === 'x' ? 'x' : key
+        );
+    };
 
     return (
-        <>
-            <div className='optionContainerGrid'>
-                {optionsArrayState.map((value) => {
-                    // console.log(questionState.id, data[(questionState.id) -1].selected, value)
-                    if (value === data[(questionState.id) - 1].selected.value)
+        <div className='optionContainerGrid'>
+            {options.map((option) => {
+                const key = typeof option === 'string' ? option : option.key;
+                const selected = data.find((question) => question.id === questionState.id)?.selected;
 
-                        return <button key={value} onClick={() => saveOption({ value })} style={selectedButtonStyle} >{value}</button>
-                    else
-                        return (<button key={value} onClick={() => saveOption({ value })} style={{ buttonStyleState }}  >{value}</button>)
-                })}
-
-
-            </div>
-        </>
+                return (
+                    <button
+                        key={key}
+                        type="button"
+                        onClick={() => saveOption(key)}
+                        style={selected?.value === key ? selectedButtonStyle : undefined}
+                    >
+                        <span className="quiz-option-key">{key}</span>
+                        <span>{typeof option === 'string' ? option : (option.text || option.key)}</span>
+                    </button>
+                );
+            })}
+        </div>
     );
 };
 

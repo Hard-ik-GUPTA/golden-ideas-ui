@@ -1,28 +1,25 @@
-import { React, useState,createContext } from 'react'
-import Quiz from './QuizComponent/Quiz'
-import Form from './FormComponent/Form'
+import React, { useState } from 'react';
+import Form from './FormComponent/Form';
+import { useAuth } from './context/AuthContext';
 
 const Home = () => {
-    const userContext=createContext();
-    
-    const [userDetails, setUserDetails] = useState({
-        name: "",
-        phoneNo: "",
-        marks: ""
-    })
+  const { user } = useAuth();
+  
+  const [userDetails, setUserDetails] = useState({
+    name: "",
+    phoneNo: "",
+    marks: ""
+  });
 
-    // console.log(userDetails);
+  return (
+    <>
+      <Form 
+        userDetails={userDetails} 
+        setUserDetails={setUserDetails}
+        user={user}
+      />
+    </>
+  );
+};
 
-
-    const [formSubmitState,setFormSubmitState]=useState(false)
-    return (
-        <>
-            <Form setFormSubmitState={setFormSubmitState} userDetails={userDetails} setUserDetails={setUserDetails}/>
-            {formSubmitState&& <Quiz/>}
-
-
-        </>
-    )
-}
-
-export default Home
+export default Home;

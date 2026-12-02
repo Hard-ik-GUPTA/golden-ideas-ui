@@ -8,7 +8,6 @@ const NavGridTemplate = ({ data, questionState, setQuestionState }) => {
 
     }
     useEffect(() => {
-        console.log("scroll");
         executeScroll()
     }, [questionState])
 

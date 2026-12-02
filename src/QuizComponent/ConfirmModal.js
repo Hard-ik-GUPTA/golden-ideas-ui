@@ -1,72 +1,45 @@
-import { React, useState,useEffect, useContext } from 'react';
-import Result from './Result';
-import data from './data';
+import React from 'react';
+import { submissionAPI } from '../services/api';
 
-import { UserContext } from '../App'
-
-
-const ConfirmModal = ({ setSubmitState, setSubmitConfirmState, setTestSubmitState }) => {
-
-  const { userDetails, setUserDetails } = useContext(UserContext)
-
-
-  useEffect(() => {
-    calculateMarks();
-  
-  }, [])
-  
-
-  const calculateMarks = () => {
-    const correct = data.filter(x => x.selected.value === x.answer)
-    const incorrect = data.filter (x=> (x.selected.value !== x.answer  && x.selected !== 'x'))
-    let marks = correct.length*4-incorrect.length
-    setUserDetails({...userDetails,marks})
-    // console.log(correct.length,incorrect.length,marks);
-
-  }
-
-
-  const showResult = () => {
-    setSubmitState(false)
-    setSubmitConfirmState(false)
-    setTestSubmitState(true)
-  }
-
+const ConfirmModal = ({ setSubmitState, setSubmitConfirmState, userDetails, data = [], timeRemainingSeconds = 0 }) => {
 
   const submitForm = async (e) => {
     e.preventDefault();
 
+    try {
+      const savedDetails = JSON.parse(sessionStorage.getItem('quizUserDetails') || '{}');
+      const studentName = savedDetails.name || userDetails.name;
+      const phoneNumber = savedDetails.phoneNo || userDetails.phoneNo;
 
-      // console.log("written to firebase")
-      const response = await fetch("https://plan-b-webapp-default-rtdb.asia-southeast1.firebasedatabase.app/planBtestResponse.json",
-        {
-          method: "Post",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            userDetails
-          })
-        })
+      const answers = data.map((question) => ({
+        questionId: question.id,
+        selectedAnswer: question.selected?.value || null,
+      }));
 
-
-
-    showResult()
-
-
-
-  }
-
-
-
+      await submissionAPI.create({
+        studentName,
+        phoneNumber,
+        testType: 'quiz',
+        score: userDetails.marks,
+        maximumScore: data.length * 4,
+        totalQuestions: data.length,
+        answers,
+        timeRemainingSeconds,
+      });
+      sessionStorage.removeItem('quizSelections');
+      sessionStorage.removeItem('quizUserDetails');
+      setSubmitState(false);
+      setSubmitConfirmState(false);
+    } catch (error) {
+      console.error('Error submitting form:', error);
+    }
+  };
 
   return (
     <>
-
       <div className='modal-overlay'>
         <div className='confirmModal'>
           <h3>Are you sure you want to submit the test ?</h3>
-
           <p>
             <button onClick={submitForm} className='confirmModalBtn'>Yes</button>
             <button onClick={() => setSubmitState(false)} className='confirmModalBtn'>No</button>
@@ -74,8 +47,7 @@ const ConfirmModal = ({ setSubmitState, setSubmitConfirmState, setTestSubmitStat
         </div>
       </div>
     </>
+  );
+};
 
-  )
-}
-
-export default ConfirmModal
+export default ConfirmModal;

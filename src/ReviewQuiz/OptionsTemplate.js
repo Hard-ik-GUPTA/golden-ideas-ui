@@ -1,5 +1,4 @@
 import React from 'react';
-import { useState, useEffect } from 'react';
 
 const OptionsTemplate = ({ data, questionState, setQuestionState }) => {
 
@@ -13,23 +12,20 @@ const OptionsTemplate = ({ data, questionState, setQuestionState }) => {
         backgroundImage: "rgb(255,0,0)"
 
     }
-    const [optionsArrayState, setOptionsArrayState] = useState(['A', 'B', 'C', 'D'])
+    const optionsArrayState = ['A', 'B', 'C', 'D'];
 
-    const [buttonStyleState, setButtonStyleState] = useState({
-        backgroundColor: 'white'
-    })
+    const currentQuestion = data.find((question) => question.id === questionState.id);
 
-
+    if (!currentQuestion) return null;
 
     return (
         <>
             <div className='optionContainerGrid'>
                 {optionsArrayState.map((value) => {
-                    // console.log(questionState.id, data[(questionState.id) - 1].selected, value)
-                    if (value === data[(questionState.id) - 1].answer)
+                    if (value === currentQuestion.selected.value)
                         return <button key={value} style={correctOptionStyle} >{value}</button>
 
-                    else if (value === data[(questionState.id) - 1].selected.value)
+                    else if (value === currentQuestion.selected?.value)
                         return (<button key={value} style={wrongOptionStyle}  >{value}</button>)
 
                     else

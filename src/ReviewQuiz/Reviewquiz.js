@@ -1,15 +1,8 @@
-import React from 'react'
-import data from '../QuizComponent/data'
-import QuizTemplate from './QuizTemplate'
-const Reviewquiz = () => {
-  return (
-    <>
-     
+import React from 'react';
+import QuizTemplate from './QuizTemplate';
 
-      <QuizTemplate/>
+const Reviewquiz = ({ data }) => {
+  return <QuizTemplate data={data} />;
+};
 
-    </>
-  )
-}
-
-export default Reviewquiz
+export default Reviewquiz;

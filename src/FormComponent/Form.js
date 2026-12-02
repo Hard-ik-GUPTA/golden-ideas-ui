@@ -1,30 +1,25 @@
-import React, { useState } from 'react'
+import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import mainlogo from '../QuizComponent/planB-logo.png';
-import data from '../QuizComponent/data';
 
 
 
-const Form = ({ setFormSubmitState, userDetails, setUserDetails }) => {
+const Form = ({ userDetails, setUserDetails }) => {
 
-    const [inputValidState, setValidInputState] = useState(false)
-
-    const checkValidity = () => {
-        !((userDetails.name === "") || (userDetails.phoneNo === "" || userDetails.phoneNo.length !== 10)) &&
-            (setValidInputState(true))
-    }
+    const navigate = useNavigate();
 
 
     const saveUserData = (e) => {
-
         e.preventDefault();
-        inputValidState &&
-            setFormSubmitState(true)
 
+        const valid = userDetails.name !== '' &&
+            userDetails.phoneNo !== '' &&
+            userDetails.phoneNo.length === 10;
 
-
-
-
-
+        if (valid) {
+            sessionStorage.setItem('quizUserDetails', JSON.stringify(userDetails));
+            navigate('/quiz', { replace: false });
+        }
     }
 
     let name, value;
@@ -48,7 +43,7 @@ const Form = ({ setFormSubmitState, userDetails, setUserDetails }) => {
                         <h2>Test Instructions</h2>
                         <ul>
                             <li>This test is of 1Hr 30Mins, it will be submitted automatically after time expires. </li>
-                            <li>This test contains {data.length} questions and Maximum marks for this test is <br></br>{data.length}*4 = {data.length * 4}. </li>
+                            <li>This test loads quiz questions from the application. Maximum marks depend on the number of active quiz questions.</li>
                             <li>-1 for <span style={{textDecoration:"underline"}}>incorrect answer.</span></li>
                             <li>You can navigate through the questions using arrows or the navigation list.</li>
                             <li style={{color:"red"}}>Do not refresh the page during test.</li>
@@ -84,7 +79,10 @@ const Form = ({ setFormSubmitState, userDetails, setUserDetails }) => {
                             }
                         </div>
 
-                        <button className="startTestBtn" type='submit' onClick={checkValidity}>Start Test</button>
+                        <div className="test-action-buttons">
+                            <button className="startTestBtn" type='submit'>Start Test</button>
+                            <Link className="assignment-entry-btn" to="/assignment">Open Assignment</Link>
+                        </div>
                     </form>
                 </div>
             </div >

@@ -1,119 +1,194 @@
-import React, { useState, useEffect, useContext } from 'react';
-
+import React, { useState, useEffect } from 'react';
+import { questionAPI, settingsAPI, submissionAPI } from '../services/api';
 
 import NavGrid from './NavGrid';
 import Main from './Main';
-import data from './data';
 import ConfirmModal from './ConfirmModal';
 import Result from './Result';
-import { UserContext } from '../App'
 import TimeEndModal from './TimeEndModal';
 
 const Quiz = () => {
+  const savedUserDetails = JSON.parse(sessionStorage.getItem('quizUserDetails') || '{}');
+  const [savedSelections] = useState(() => JSON.parse(sessionStorage.getItem('quizSelections') || '{}'));
+  const [savedTimer] = useState(() => parseInt(sessionStorage.getItem('quizTimer') || '0', 10));
+  const [savedQuestionIndex] = useState(() => parseInt(sessionStorage.getItem('quizQuestionIndex') || '0', 10));
 
-    const [questionState, setQuestionState] = useState(data[0])
-    const [submitState, setSubmitState] = useState(false)
-    const [submitConfirmState, setSubmitConfirmState] = useState(true)
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [questionState, setQuestionState] = useState(null);
+  const [submitState, setSubmitState] = useState(false);
+  const [submitConfirmState, setSubmitConfirmState] = useState(true);
+  const [timer, setTimer] = useState(savedTimer > 0 ? savedTimer : 5400);
+  const [totalDuration, setTotalDuration] = useState(5400);
+  const [timeEndState, setTimeEndState] = useState(false);
+  const [userDetails, setUserDetails] = useState({
+    name: savedUserDetails.name || '',
+    phoneNo: savedUserDetails.phoneNo || '',
+    marks: 0
+  });
 
-    const [timer, setTimer] = useState(5400)
-    const { userDetails, setUserDetails } = useContext(UserContext)
-    const [timeEndState,setTimeEndState]=useState(false)
-    const [ testSubmitState,setTestSubmitState]=useState(false)
+  useEffect(() => {
+    let active = true;
 
+    const loadQuiz = async () => {
+      try {
+        const response = await questionAPI.getQuiz();
+        const questions = (response.data.data || []).map((question) => ({
+          ...question,
+          img: question.imageData || question.imageUrl || '',
+          selected: savedSelections[question.id] ? { value: savedSelections[question.id] } : 'x',
+        }));
 
-    useEffect(() => {
-      calculateMarks()
-      
-    }, [timer])
- 
-
-    setTimeout(() => {
-        if (timer > 0) {
-            setTimer(timer - 1);
-            // console.log(timer);
+        if (active) {
+          setData(questions);
+          // Restore question index from sessionStorage if valid
+          const restoredIndex = Math.min(savedQuestionIndex, questions.length - 1);
+          setQuestionState(questions[restoredIndex] || null);
         }
-        else
-        setTimeEndState(true)
+      } catch (error) {
+        console.error('Could not load quiz questions:', error);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    loadQuiz();
+    return () => { active = false; };
+  }, [savedQuestionIndex]);
+
+  useEffect(() => {
+    settingsAPI.getQuiz().then((response) => {
+      const duration = response.data.data.durationSeconds || 5400;
+      setTotalDuration(duration);
+      // Only set timer from API if no saved timer exists
+      const savedTimer = parseInt(sessionStorage.getItem('quizTimer') || '0', 10);
+      if (savedTimer <= 0) {
+        setTimer(duration);
+      }
+    }).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    calculateMarks();
+  }, [timer]);
+
+  useEffect(() => {
+    if (loading || timeEndState || data.length === 0) return undefined;
+
+    const timerId = window.setInterval(() => {
+      setTimer((seconds) => {
+        if (seconds <= 1) {
+          window.clearInterval(timerId);
+          setTimeEndState(true);
+          sessionStorage.removeItem('quizTimer');
+          return 0;
+        }
+        // Save timer to sessionStorage every second
+        sessionStorage.setItem('quizTimer', String(seconds - 1));
+        return seconds - 1;
+      });
     }, 1000);
 
-    // setTimeout(()=>
-    //     submitForm()
-    // ,10000)
+    return () => window.clearInterval(timerId);
+  }, [loading, timeEndState, data.length]);
 
+  const showResult = () => {
+    sessionStorage.removeItem('quizSelections');
+    sessionStorage.removeItem('quizUserDetails');
+    sessionStorage.removeItem('quizTimer');
+    sessionStorage.removeItem('quizQuestionIndex');
+    setSubmitState(false);
+    setSubmitConfirmState(false);
+  };
 
+  const calculateMarks = () => {
+    const answered = data.filter((question) => question.selected !== 'x');
+    setUserDetails((current) => ({ ...current, marks: answered.length }));
+  };
 
-    const showResult = () => {
-        setSubmitState(false)
-        setSubmitConfirmState(false)
+  const submitForm = async () => {
+    try {
+      const savedDetails = JSON.parse(sessionStorage.getItem('quizUserDetails') || '{}');
+      const studentName = savedDetails.name || userDetails.name;
+      const phoneNumber = savedDetails.phoneNo || userDetails.phoneNo;
 
+      const answers = data.map((question) => ({
+        questionId: question.id,
+        selectedAnswer: question.selected?.value || null,
+      }));
+
+      await submissionAPI.create({
+        studentName,
+        phoneNumber,
+        testType: 'quiz',
+        score: userDetails.marks,
+        maximumScore: data.length * 4,
+        totalQuestions: data.length,
+        answers,
+        timeRemainingSeconds: timer,
+      });
+
+      showResult();
+    } catch (error) {
+      console.error('Error submitting form:', error);
     }
+  };
 
-    const calculateMarks = () => {
-        const correct = data.filter(x => x.selected.value === x.answer)
-        const incorrect = data.filter(x => (x.selected.value !== x.answer && x.selected !== 'x'))
-        let marks = correct.length * 4 - incorrect.length
-        // console.log(correct.length, incorrect.length, marks);
-        
-        setUserDetails({ ...userDetails, marks })
-        // console.log(userDetails);
+  const saveSelection = (questionId, value) => {
+    const currentSelections = JSON.parse(sessionStorage.getItem('quizSelections') || '{}');
 
+    if (value === 'x') delete currentSelections[questionId];
+    else currentSelections[questionId] = value;
+
+    sessionStorage.setItem('quizSelections', JSON.stringify(currentSelections));
+  };
+
+  // Save current question index to sessionStorage
+  useEffect(() => {
+    if (questionState && data.length > 0) {
+      const currentIndex = data.findIndex(q => q.id === questionState.id);
+      if (currentIndex !== -1) {
+        sessionStorage.setItem('quizQuestionIndex', String(currentIndex));
+      }
     }
+  }, [questionState, data]);
 
-    const submitForm = async () => {
+  if (loading) return <div className="loading-container"><p>Loading quiz...</p></div>;
+  if (data.length === 0) return <div className="loading-container"><p>No active quiz questions</p></div>;
 
+  return (
+    <>
+      {
+        submitConfirmState ?
+          <>
+            <div className="quiz-container container">
+              <section className='navGridSection'>
+                <p className='text-heading navGridHeader full-text'>Question Pallete</p>
+                <p className='text-heading navGridHeader short-text'>Ques. Nav</p>
+                <NavGrid data={data} questionState={questionState} setQuestionState={setQuestionState} />
+              </section>
+              <section className='questionContainer'>
+                <Main data={data} questionState={questionState} setQuestionState={setQuestionState} onSelectionChange={saveSelection} timerRemainingSeconds={timer} timerTotalSeconds={totalDuration} />
+              </section>
+            </div>
+            <div className='submitTest'>
+              <button className="submitTestBtn" onClick={() => setSubmitState(true)}>Submit Test</button>
+            </div>
+          </> :
+          <Result userDetails={userDetails} data={data} />
+      }
 
-        // console.log("written to firebase")
+      {submitState ? <ConfirmModal 
+        setSubmitState={setSubmitState} 
+        setSubmitConfirmState={setSubmitConfirmState}
+        userDetails={userDetails}
+        data={data}
+        timeRemainingSeconds={timer}
+      /> : null}
 
-        const response = await fetch("https://plan-b-webapp-default-rtdb.asia-southeast1.firebasedatabase.app/planBtestResponse.json",
-            {
-                method: "Post",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    userDetails
-                })
-            })
+      {submitConfirmState && timeEndState ? <TimeEndModal submitForm={submitForm} setTimeEndState={setTimeEndState} /> : null}
+    </>
+  );
+};
 
-        showResult()
-
-    }
-
-
-    return (
-        <>
-
-            {
-                submitConfirmState ?
-                    <>
-                        <div className="quiz-container container">
-                            <section className='navGridSection'>
-                                <p className='text-heading navGridHeader full-text'>Question Pallete</p>
-                                <p className='text-heading navGridHeader short-text'>Ques. Nav</p>
-                                <NavGrid data={data} questionState={questionState} setQuestionState={setQuestionState} />
-
-
-                            </section>
-                            <section className='questionContainer'>
-                                <Main data={data} questionState={questionState} setQuestionState={setQuestionState} />
-                            </section>
-
-                        </div>
-                        <div className='submitTest'>
-                                    <button className="submitTestBtn"onClick={() => setSubmitState(true)}>Submit Test</button>
-                                </div>
-                    </> :
-                    <Result />
-            }
-
-
-            {submitState ? <ConfirmModal setSubmitState={setSubmitState} setSubmitConfirmState={setSubmitConfirmState}  setTestSubmitState={setTestSubmitState} data={data} /> : null}
-
-            {submitConfirmState && timeEndState? <TimeEndModal submitForm={submitForm} setTimeEndState={setTimeEndState}/> :null}
-            {/* {console.log(submitConfirmState,timeEndState)} */}
-        </>
-
-    )
-}
-
-export default Quiz
+export default Quiz;

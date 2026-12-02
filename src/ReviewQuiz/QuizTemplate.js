@@ -1,18 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
-
-import data from '../QuizComponent/data';
 import NavGridTemplate from './NavgridTemplate';
 import MainTemplate from './MainTemplate';
 
-
-
-
-
-
-const QuizTemplate = () => {
-
-    const [questionState, setQuestionState] = useState(data[0])
+const QuizTemplate = ({ data }) => {
+    const [questionState, setQuestionState] = useState(data[0]);
 
     return (
         <>
@@ -29,11 +21,6 @@ const QuizTemplate = () => {
 
                 </section>
             </div>
-
-
-
-
-
         </>
     )
 }
