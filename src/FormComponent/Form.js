@@ -35,7 +35,7 @@ const Form = ({ userDetails, setUserDetails }) => {
             <div className='detailsInputForm '>
                 <div className='inputFormHeader'>
                     <h2>Ellipse  and Hyperbola </h2>
-                    <img className="logo-image" src={mainlogo}></img>
+                    <img className="logo-image" src={mainlogo} alt="Plan B" />
                 </div>
 
                 <div className="inputContainer">

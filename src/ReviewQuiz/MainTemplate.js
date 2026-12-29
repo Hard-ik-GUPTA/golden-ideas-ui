@@ -33,14 +33,14 @@ const MainTemplate = ({ data, questionState, setQuestionState }) => {
         <>
             <div className='questionHeader'>
                 <p className='text-heading'>Question : {`${questionState.id} / ${data.length}`}</p>
-                <img className="logo-image" src={mainlogo}></img>
+                <img className="logo-image" src={mainlogo} alt="Plan B" />
             </div>
 
             <section className='questionNavContainer'>
 
 
                 <div className="questionImgContainer">
-                    <img className="questionImg"src={questionState.img} />
+                    <img className="questionImg" src={questionState.img} alt={`Question ${questionState.id}`} />
                 </div>
 
                 <div className="navArrowContainer">
@@ -57,7 +57,7 @@ const MainTemplate = ({ data, questionState, setQuestionState }) => {
 
             <div className='hidden'>
                 {imgArray.map((value,index) => {
-                    return <img key={index} src={value}></img>
+                    return <img key={index} src={value} alt="" />
                 })}
             </div>
 

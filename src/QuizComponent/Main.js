@@ -62,7 +62,7 @@ const Main = ({ data, questionState, setQuestionState, onSelectionChange, timerR
 
             <div className='hidden'>
                 {imgArray.map((value,index) => {
-                    return <img key ={index} src={value}></img>
+                    return <img key={index} src={value} alt="" />
                 })}
             </div>
 

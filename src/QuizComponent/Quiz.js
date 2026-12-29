@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { questionAPI, settingsAPI, submissionAPI } from '../services/api';
 
 import NavGrid from './NavGrid';
@@ -54,7 +54,7 @@ const Quiz = () => {
 
     loadQuiz();
     return () => { active = false; };
-  }, [savedQuestionIndex]);
+  }, [savedQuestionIndex, savedSelections]);
 
   useEffect(() => {
     settingsAPI.getQuiz().then((response) => {
@@ -68,9 +68,14 @@ const Quiz = () => {
     }).catch(() => {});
   }, []);
 
+  const calculateMarks = useCallback(() => {
+    const answered = data.filter((question) => question.selected !== 'x');
+    setUserDetails((current) => ({ ...current, marks: answered.length }));
+  }, [data]);
+
   useEffect(() => {
     calculateMarks();
-  }, [timer]);
+  }, [calculateMarks, timer]);
 
   useEffect(() => {
     if (loading || timeEndState || data.length === 0) return undefined;
@@ -99,11 +104,6 @@ const Quiz = () => {
     sessionStorage.removeItem('quizQuestionIndex');
     setSubmitState(false);
     setSubmitConfirmState(false);
-  };
-
-  const calculateMarks = () => {
-    const answered = data.filter((question) => question.selected !== 'x');
-    setUserDetails((current) => ({ ...current, marks: answered.length }));
   };
 
   const submitForm = async () => {

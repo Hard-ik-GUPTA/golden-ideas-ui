@@ -2,7 +2,6 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import AdminRoute from './components/auth/AdminRoute';
-import Header from './Header/Header';
 import Home from './Home';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
