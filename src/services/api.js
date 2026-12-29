@@ -2,9 +2,11 @@ import axios from 'axios';
 
 const browserHost = window.location.hostname;
 const API_BASE_URL = process.env.REACT_APP_API_URL ||
-  (browserHost === 'localhost' || browserHost === '127.0.0.1'
-    ? 'http://localhost:3000/api'
-    : `http://${browserHost}:3000/api`);
+  (process.env.NODE_ENV === 'development'
+    ? (browserHost === 'localhost' || browserHost === '127.0.0.1'
+      ? 'http://localhost:3000/api'
+      : `http://${browserHost}:3000/api`)
+    : 'https://golden-ideas-backend.onrender.com/api');
 
 const api = axios.create({
   baseURL: API_BASE_URL,
